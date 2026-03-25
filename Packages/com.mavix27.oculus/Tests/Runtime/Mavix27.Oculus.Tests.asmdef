@@ -1,0 +1,11 @@
+{
+    "name": "Mavix27.Oculus.Tests",
+    "references": [
+        "Mavix27.Oculus"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": []
+}

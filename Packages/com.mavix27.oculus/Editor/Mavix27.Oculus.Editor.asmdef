@@ -1,0 +1,10 @@
+{
+    "name": "Mavix27.Oculus.Editor",
+    "references": [
+      "Mavix27.Oculus"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": []
+}

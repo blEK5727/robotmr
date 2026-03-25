@@ -1,0 +1,14 @@
+{
+    "name": "Mavix27.Oculus.Editor.Tests",
+    "references": [
+        "Mavix27.Oculus.Editor",
+        "Mavix27.Oculus"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": []
+}
