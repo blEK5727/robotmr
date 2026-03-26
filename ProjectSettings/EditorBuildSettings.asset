@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/MRTest.unity
+    guid: 17bd03678235c064688c2011b34cad66
+  - enabled: 1
     path: Assets/Scenes/MR Base.unity
     guid: 3408ad744d7ff864896af36cd5fe004c
   m_configObjects:
