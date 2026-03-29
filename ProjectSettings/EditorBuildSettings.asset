@@ -6,11 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/MR Base.unity
-    guid: 3408ad744d7ff864896af36cd5fe004c
+    path: Assets/Scenes/SampleScene.unity
+    guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
-    Unity.XR.Oculus.Settings: {fileID: 11400000, guid: a427af0200c6d5d41b40cd8423b7f8f1, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: d78abda0bce4e594d8d89fc99945ec43, type: 2}
-    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 6655375cd617a8548acceb154b72b952, type: 2}
-    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: c43a3515c804e8643b5bc4bdccea7a94, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: fc1814bf6d388b74b9dbb7aca0466fb7, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 88a6f497d3c7e9e41b9f4cbb8900c99d, type: 2}
