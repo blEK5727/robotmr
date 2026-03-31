@@ -8,6 +8,9 @@ using UnityEngine;
 public class DroneEnemy : MonoBehaviour
 {
     [Header("=== Settings ===")]
+    [Tooltip("How many hits the drone can take before dying")]
+    public int maxHealth = 3;
+
     [Tooltip("How fast the drone flies toward the player")]
     public float flySpeed = 3f;
 
@@ -24,7 +27,11 @@ public class DroneEnemy : MonoBehaviour
     [Tooltip("Looping engine/hover sound while flying (leave empty if none)")]
     public AudioClip flyingLoopSound;
 
+    [Tooltip("Sound when drone takes a hit (leave empty if none)")]
+    public AudioClip hitSound;
+
     // Internal state
+    private int currentHealth;
     private Transform player;
     private bool isActive = false;
     private float delayTimer = 0f;
@@ -32,6 +39,8 @@ public class DroneEnemy : MonoBehaviour
 
     void Start()
     {
+        currentHealth = maxHealth;
+
         // Setup audio
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
@@ -106,6 +115,26 @@ public class DroneEnemy : MonoBehaviour
     {
         Vector3 direction = (player.position - transform.position).normalized;
         transform.position += direction * flySpeed * Time.deltaTime;
+    }
+
+    /// <summary>
+    /// Call this when the laser ray hits the drone.
+    /// Reduces health by 1 and calls Die() when health reaches zero.
+    /// </summary>
+    public void TakeDamage(int damage = 1)
+    {
+        currentHealth -= damage;
+        Debug.Log("[DroneEnemy] " + gameObject.name + " hit! Health: " + currentHealth + "/" + maxHealth);
+
+        if (hitSound != null)
+        {
+            audioSource.PlayOneShot(hitSound);
+        }
+
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
     }
 
     /// <summary>

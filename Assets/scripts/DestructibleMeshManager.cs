@@ -7,6 +7,7 @@ using Meta.XR.MRUtilityKit;
 /// Manages the Destructible Global Mesh with visible laser ray from gun.
 /// After shooting enough segments, remaining walls auto-crumble one by one,
 /// then Passthrough and gun disappear, leaving player in VR world.
+/// The laser also damages DroneEnemy targets in the VR world phase.
 /// Attach this to the DestructibleMesh GameObject.
 /// </summary>
 public class DestructibleMeshManager : MonoBehaviour
@@ -30,6 +31,9 @@ public class DestructibleMeshManager : MonoBehaviour
 
     [Tooltip("VR_World GameObject (activated after crumble)")]
     public GameObject vrWorld;
+
+    [Tooltip("GunShooter component on the gun - enabled when VR phase starts so shooting continues")]
+    public GunShooter gunShooter;
 
     [Header("=== Shooting Settings ===")]
     [Tooltip("Maximum ray distance for shooting")]
@@ -75,6 +79,10 @@ public class DestructibleMeshManager : MonoBehaviour
     private bool transitionTriggered = false;
     private float lastShotTime = 0f;
     private Transform trackingSpace;
+
+    // After the walls crumble, we stay alive (gameObject is disabled at end of crumble)
+    // but shooting continues via Update until then. The laser is kept active for
+    // the VR phase because this component disables itself at crumble end.
 
     void Start()
     {
@@ -148,7 +156,8 @@ public class DestructibleMeshManager : MonoBehaviour
 
     void Update()
     {
-        if (transitionTriggered) return;
+        // NOTE: transitionTriggered only blocks wall-shooting logic, not drone shooting.
+        // Once the crumble coroutine disables this GameObject, Update stops naturally.
 
         Vector3 origin;
         Vector3 direction;
@@ -217,7 +226,19 @@ public class DestructibleMeshManager : MonoBehaviour
             audioSource.PlayOneShot(shootSound, volume);
         }
 
-        if (Physics.Raycast(origin, direction, out RaycastHit hit, rayDistance))
+        if (!Physics.Raycast(origin, direction, out RaycastHit hit, rayDistance)) return;
+
+        // --- Priority 1: Did we hit a drone? ---
+        DroneEnemy drone = hit.collider.GetComponent<DroneEnemy>();
+        if (drone != null)
+        {
+            drone.TakeDamage();
+            Debug.Log("[DestructibleMeshManager] Hit drone: " + drone.gameObject.name);
+            return;
+        }
+
+        // --- Priority 2: Did we hit a wall segment (MR phase only)? ---
+        if (!transitionTriggered)
         {
             DestroyMeshSegment(hit.collider.gameObject);
         }
@@ -318,7 +339,19 @@ public class DestructibleMeshManager : MonoBehaviour
             currentComponent.ReservedSegment.SetActive(false);
         }
 
-        // Disable this DestructibleMesh object too - removes all remaining fragments
+        // Hand off shooting to GunShooter BEFORE disabling this object,
+        // so the player never loses the ability to fire.
+        if (gunShooter != null)
+        {
+            gunShooter.EnableForVRPhase();
+        }
+        else
+        {
+            Debug.LogWarning("[DestructibleMeshManager] GunShooter not set — gun won't work in VR phase!");
+        }
+
+        // Disable this DestructibleMesh object - removes all remaining fragments.
+        // Update() stops here; GunShooter takes over laser + shooting.
         gameObject.SetActive(false);
 
         Debug.Log("[DestructibleMeshManager] MR disabled. Player is now in VR world!");
